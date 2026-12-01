@@ -5,7 +5,7 @@
 
 ## 一、必须上传
 
-### 脚本 27 个 —— `src/`
+### 脚本 28 个 —— `src/`
 
 **受控实验（论文主体，证据强度不依赖样本量）**
 
@@ -31,6 +31,7 @@
 | `09_sensitivity_anticipation.py` | 表2.1 及其注、第七章 v 的年龄效应 ／ 表 S1 |
 | `19_route_comparison.py` | — ／ 五条路线比较表的置信区间与双侧 DeLong 检验（读取 `04`、`06` 的逐例预测） |
 | `20_cnn_padding_ablation.py` | — ／ 1D-CNN 补零消融（4 种输入 × 5 个种子） |
+| `21_contamination_rate_baseline.py` | — ／ 真实数据上的污染率单独基线（直读原始 CSV） |
 
 **绘图与模块**
 
@@ -40,7 +41,7 @@
 | `fig1_leakage_diagnostic.py` | 图6.2 ／ 图 S2（需数据；刻意复现被撤回的带宽实现） |
 | `make_schematic.py` | 机制示意图（不需数据） |
 | `make_auc_threshold.py` | 三组特征 AUC 随剔除阈值变化图（不需数据） |
-| `swald.py` | 被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17` 共 8 个脚本 import |
+| `swald.py` | 被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17`、`21` 共 9 个脚本 import |
 | `weibull3.py` | 被 `14`、`15` import（`18` 经由 `14` 间接使用）；箱约束与 `swald.py` 严格同构 |
 | `delong.py` | 被 `05`、`06`、`08`、`19`、`20` 共 5 个脚本 import |
 
@@ -50,9 +51,9 @@
 |---|---|
 | `07_collinearity_check.py` | VIF 共线性诊断，研究过程中做过，本版论文未引用；保留作研究记录，README 已明确标注 |
 
-### 结果 25 个 —— `results/`
+### 结果 27 个 —— `results/`
 
-论文各表的直接来源，另含逐样本预测与特征矩阵。投稿版新增 4 个：`table_between_subject_var.csv`（表 S6）、`ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`、`table_ksweep_bins.csv`（表 S7）。另有 1D-CNN 补零消融的 2 个：`table_cnn_padding_ablation.csv`、`cnn_padding_ablation_by_seed.csv`。**它们是产出而非输入**，可由脚本重新生成；
+论文各表的直接来源，另含逐样本预测与特征矩阵。投稿版新增 4 个：`table_between_subject_var.csv`（表 S6）、`ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`、`table_ksweep_bins.csv`（表 S7）。另有 1D-CNN 补零消融的 2 个：`table_cnn_padding_ablation.csv`、`cnn_padding_ablation_by_seed.csv`；污染率单独基线的 2 个：`table_contamination_baseline.csv`、`contamination_rate_by_subject.csv`。**它们是产出而非输入**，可由脚本重新生成；
 上传的价值在于读者不跑代码也能核对论文每一个数。其中 `collinearity.csv` 同样是未被论文引用的
 研究记录。
 
@@ -92,6 +93,7 @@ python 08_dtw_knn_baseline.py && python 09_sensitivity_anticipation.py
 python 11_differential_contamination.py && python 12_objective_function.py
 python fig1_leakage_diagnostic.py && python 19_route_comparison.py
 python 20_cnn_padding_ablation.py   # 1D-CNN 补零消融，单核约 16 分钟
+python 21_contamination_rate_baseline.py   # 污染率单独基线，约 5 分钟
 ```
 
 **注意**：`10`–`18` 的 `--reps` 若调小，结果会偏离论文值（实测：`13` 用 25 次得 r = 0.15、

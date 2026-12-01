@@ -47,6 +47,7 @@ python 12_objective_function.py          # 2.2 节（真实数据部分直读原
 python fig1_leakage_diagnostic.py        # 图6.2
 python 19_route_comparison.py           # 五条路线的 AUC 置信区间与双侧 DeLong 检验（需先跑 04、06）
 python 20_cnn_padding_ablation.py       # 1D-CNN 补零消融，4 种输入 × 5 个种子（需先跑 01–04；单核约 16 分钟）
+python 21_contamination_rate_baseline.py  # 真实数据上的污染率单独基线（直读原始 CSV；含 1,000 次置换，约 5 分钟）
 python make_schematic.py && python make_auc_threshold.py   # 机制示意图、AUC 随剔除阈值变化图（不需数据）
 ```
 
@@ -85,6 +86,7 @@ python make_schematic.py && python make_auc_threshold.py   # 机制示意图、A
 | `09_sensitivity_anticipation.py` | `table7_sensitivity.csv`<br>`table8_param_effects.csv` | **表2.1** 及其注、第七章 v 的年龄效应 | **表 S1** 及其注、讨论中 v 的年龄效应 |
 | `19_route_comparison.py` | 终端输出 | — | 五条路线比较表的 AUC 置信区间（bootstrap 2,000 次）与双侧 DeLong 检验；读取 `04`、`06` 保存的逐例预测 |
 | `20_cnn_padding_ablation.py` | `table_cnn_padding_ablation.csv`<br>`cnn_padding_ablation_by_seed.csv` | — | 1D-CNN 补零消融：补零、截断到 44、循环填充、只给长度掩码四种输入，各 5 个种子；结论是 CNN 没有利用序列长度 |
+| `21_contamination_rate_baseline.py` | `table_contamination_baseline.csv`<br>`contamination_rate_by_subject.csv` | — | 污染率单独基线：污染率与年龄组的关系（不经模型）、以污染率为唯一特征的 LOOCV 逻辑回归（bootstrap 置信区间与置换检验），以及有、无极快试次者在 150 / 250 ms 口径下的 T_er 对比 |
 
 ### 绘图与公用模块
 
@@ -94,7 +96,7 @@ python make_schematic.py && python make_auc_threshold.py   # 机制示意图、A
 | `fig1_leakage_diagnostic.py` | 产出 `fig1.*`（竞赛版**图6.2**／投稿版**图 S2**）；**需原始数据**，且刻意复现被撤回的带宽实现 |
 | `make_schematic.py` | 产出 `fig_schematic_zh/en.png`：机制示意图（拟合曲线取 `table3_injection.csv` 中 1% 污染一行）；不需原始数据 |
 | `make_auc_threshold.py` | 产出 `fig_auc_threshold_zh/en.png`：三组特征 AUC 随剔除阈值变化（数值取自 `table7_sensitivity.csv`）；不需原始数据 |
-| `swald.py` | SWald 密度与 MLE，被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17` import |
+| `swald.py` | SWald 密度与 MLE，被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17`、`21` import |
 | `weibull3.py` | 三参数 Weibull 密度与 MLE，被 `14`、`15` import（`18` 经由 `14` 间接使用）；箱约束与 `swald.py` 严格同构 |
 | `delong.py` | DeLong 检验（Sun & Xu 快速算法），被 `05`、`06`、`08`、`19`、`20` import |
 
@@ -287,7 +289,7 @@ python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686�
 ```
 ├── data/
 │   └── README.md          原始数据的下载指令与 md5 校验值（数据本身不入库）
-├── src/                   27 个 .py
+├── src/                   28 个 .py
 ├── results/
 │   ├── tables/            论文各表的直接来源
 │   ├── features/          特征矩阵
@@ -309,7 +311,7 @@ Python 3.10+，依赖见 `requirements.txt`（numpy / pandas / scipy / scikit-le
 
 - **绘图脚本需要 matplotlib**；若只想复现表格，可在没有 matplotlib 的环境里跑完 `01`–`16`
 - 受控实验中**只有 `16`、`17` 需要 scikit-learn**（它们要跑 LOOCV 逻辑回归）；`10`–`15` 与 `18` 只依赖
-  numpy / pandas / scipy。真实数据流水线的 `04`／`05`／`06`／`08`／`09`／`19` 本来就需要 scikit-learn
+  numpy / pandas / scipy。真实数据流水线的 `04`／`05`／`06`／`08`／`09`／`19`／`21` 本来就需要 scikit-learn
 - **torch 只被 `06_cnn_baseline.py` 与 `20_cnn_padding_ablation.py` 使用**；不跑 CNN 相关分析可以不装
 - **路径 A 的七个脚本（`10`／`13`／`14`／`15`／`16`／`17`／`18`）既不读原始 CSV 也不读 `rt_data.pkl`**，
   这一点已逐个核实；`17` 支持 `--jobs` 多进程，结果与进程数无关；`11` 与 `12` 虽属受控实验，但分别需要 `01` 的长度池与原始 CSV
