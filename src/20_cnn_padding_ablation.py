@@ -29,7 +29,7 @@
   · 若 D 明显高于 0.5 → CNN 仅凭长度就能读出类别，补零构成了泄漏通道；
   · 若 B、C 明显低于 A → A 的 AUC 有一部分来自长度。
 
-用法（在 src/ 下，需先运行 01，并已有 04 号的 predictions_all.csv 与 swald_features.csv）：
+用法（在 src/ 下，需先运行 01，并已有 02 号的 swald_features.csv 与 04 号的 predictions_all.csv）：
     python 20_cnn_padding_ablation.py
     python 20_cnn_padding_ablation.py --seeds 42      # 只跑一个种子，快速检查
 """

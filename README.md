@@ -46,7 +46,7 @@ python 11_differential_contamination.py  # 表4.1（合成数据，但需 01 的
 python 12_objective_function.py          # 2.2 节（真实数据部分直读原始 CSV）
 python fig1_leakage_diagnostic.py        # 图6.2
 python 19_route_comparison.py           # 五条路线的 AUC 置信区间与双侧 DeLong 检验（需先跑 04、06）
-python 20_cnn_padding_ablation.py       # 1D-CNN 补零消融，4 种输入 × 5 个种子（需先跑 01、04；单核约 16 分钟）
+python 20_cnn_padding_ablation.py       # 1D-CNN 补零消融，4 种输入 × 5 个种子（需先跑 01–04；单核约 16 分钟）
 python make_schematic.py && python make_auc_threshold.py   # 机制示意图、AUC 随剔除阈值变化图（不需数据）
 ```
 
