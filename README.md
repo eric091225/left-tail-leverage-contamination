@@ -2,12 +2,14 @@
 
 本仓库是该论文的完整复现代码。
 
+**本仓库同时对应论文的两个版本：竞赛版（V9）与 NHSJS 投稿版。**两版使用相同的数据、代码与数值，只是章节与图表编号不同，下文的对照表两版并列。NHSJS 版另增两项稳健性检验（`17`、`18`），竞赛版不含。
+
 **先说清主体在哪。** 论文的核心论证是**受控实验**（脚本 `10`–`16`），其证据强度不依赖任何单个
 数据集的样本量；Ratcliff & Vanunu (2022) 的 OSF 公开数据只提供一个独立测得的污染率锚点
 （老年组 0.97%、年轻组 0.23%）与一组供比对的实测参数。**因此本仓库有两条使用路径**：
 
 - **路径 A（论文主体，无需下载数据）**：跑 `10`、`13`、`14`、`15`、`16` 与 `make_figures`，
-  可复现表3.1／3.2／3.3／4.3／5.1 与图3.1／3.2／6.1
+  可复现表3.1／3.2／3.3／4.3／5.1 与图3.1／3.2／6.1（竞赛版编号）；NHSJS 版另跑 `17`、`18`
 - **路径 B（完整复现）**：先下载 OSF 数据，再依序跑全部脚本
 
 仓库中同时保留了两处**已被撤回或已被否证**的实现，加注说明，以便他人复核溯源过程。
@@ -27,6 +29,8 @@ python 14_crossmodel_weibull.py          # 表3.2、表3.3、图3.2 的数据
 python 15_crossmodel_differential.py     # 表4.2
 python 16_leakage_to_classifier.py       # 表4.3（唯一需要 scikit-learn 的受控实验）
 python make_figures.py                   # 图3.1、图3.2、图6.1
+python 17_between_subject_variability.py --jobs 7   # NHSJS 版实验六、表 S6（8 核约 40 分钟）
+python 18_ksweep_crosstab.py             # NHSJS 版表 S7（约 2 分钟；须与 14 同目录）
 
 # ── 路径 B：完整复现，先取数据 ──
 cd .. && curl -L -o data/ratcliff_vanunu_2022.csv \
@@ -50,44 +54,46 @@ python fig1_leakage_diagnostic.py        # 图6.2
 
 ### 受控实验（论文主体）
 
-| 脚本 | 产出 | 论文位置 | 需要原始数据？ |
-|---|---|---|---|
-| `10_injection_mechanism.py` | `table3_injection.csv` | **表3.1、图3.1** | 否 |
-| `11_differential_contamination.py` | `table4_differential.csv` | **表4.1** | 是（读 `01` 的长度池） |
-| `12_objective_function.py` | `table_objective.csv` | **2.2 节**目标函数对照 | 是（真实数据部分） |
-| `13_recovery_blindspot.py` | `table5_recovery.csv` | **表5.1** | 否 |
-| `14_crossmodel_weibull.py` | `table_crossmodel_dose.csv`<br>`table_crossmodel_ksweep.csv` | **表3.2、表3.3、图3.2** | 否 |
-| `15_crossmodel_differential.py` | `table_crossmodel_differential.csv` | **表4.2** | 否 |
-| `16_leakage_to_classifier.py` | `table_leakage_classifier.csv` | **表4.3** | 否 |
+| 脚本 | 产出 | 竞赛版（V9） | NHSJS 版 | 需要原始数据？ |
+|---|---|---|---|---|
+| `10_injection_mechanism.py` | `table3_injection.csv` | **表3.1、图3.1** | **图 1、表 S2** | 否 |
+| `11_differential_contamination.py` | `table4_differential.csv` | **表4.1** | **表 1** | 是（读 `01` 的长度池） |
+| `12_objective_function.py` | `table_objective.csv` | **2.2 节**目标函数对照 | 结果第一小节（目标函数对照） | 是（真实数据部分） |
+| `13_recovery_blindspot.py` | `table5_recovery.csv` | **表5.1** | **表 3** | 否 |
+| `14_crossmodel_weibull.py` | `table_crossmodel_dose.csv`<br>`table_crossmodel_ksweep.csv` | **表3.2、表3.3、图3.2** | **表 S3、表 S4、图 2** | 否 |
+| `15_crossmodel_differential.py` | `table_crossmodel_differential.csv` | **表4.2** | **表 S5** | 否 |
+| `16_leakage_to_classifier.py` | `table_leakage_classifier.csv` | **表4.3** | **表 2** | 否 |
+| `17_between_subject_variability.py` | `table_between_subject_var.csv` | — | **实验六、表 S6** | 否 |
+| `18_ksweep_crosstab.py` | `ksweep_per_rep.csv`<br>`table_ksweep_crosstab.csv`<br>`table_ksweep_bins.csv` | — | **表 S7**（k = 1.0 一段） | 否 |
 
 ### 真实数据流水线
 
-| 脚本 | 产出 | 论文位置 |
-|---|---|---|
-| `01_preprocess.py` | `data/rt_data.pkl` | — |
-| `02_swald_fit.py` | `swald_features.csv` | **2.2 节**边界解率（终端输出：150 ms 下 23/59，其中老年 15、年轻 8） |
-| `03_feature_engineering.py` | `rt_baseline.csv`、`feature_pool_18d.csv` | — |
-| `04_loocv_evaluation.py` | `table2.csv`、`predictions_all.csv` | 第七章五路线段 |
-| `05_statistical_tests.py` | 终端输出 | 第七章五路线段（p ≥ 0.302） |
-| `06_cnn_baseline.py` | `table3.csv`、`predictions_cnn.csv` | 第七章五路线段（1D-CNN） |
-| `08_dtw_knn_baseline.py` | `table_dtw_knn.csv` | **6.2 节**（撤回值 0.950、修正值 0.686） |
-| `09_sensitivity_anticipation.py` | `table7_sensitivity.csv`<br>`table8_param_effects.csv` | **表2.1** 及其注、第七章 v 的年龄效应 |
+| 脚本 | 产出 | 竞赛版（V9） | NHSJS 版 |
+|---|---|---|---|
+| `01_preprocess.py` | `data/rt_data.pkl` | — | — |
+| `02_swald_fit.py` | `swald_features.csv` | **2.2 节**边界解率（终端输出：150 ms 下 23/59，其中老年 15、年轻 8） | 结果第一小节（23/59） |
+| `03_feature_engineering.py` | `rt_baseline.csv`、`feature_pool_18d.csv` | — | — |
+| `04_loocv_evaluation.py` | `table2.csv`、`predictions_all.csv` | 第七章五路线段 | 未收入 |
+| `05_statistical_tests.py` | 终端输出 | 第七章五路线段（p ≥ 0.302） | 未收入 |
+| `06_cnn_baseline.py` | `table3.csv`、`predictions_cnn.csv` | 第七章五路线段（1D-CNN） | 未收入 |
+| `08_dtw_knn_baseline.py` | `table_dtw_knn.csv` | **6.2 节**（撤回值 0.950、修正值 0.686） | **补充正文 S1** |
+| `09_sensitivity_anticipation.py` | `table7_sensitivity.csv`<br>`table8_param_effects.csv` | **表2.1** 及其注、第七章 v 的年龄效应 | **表 S1** 及其注、讨论中 v 的年龄效应 |
 
 ### 绘图与公用模块
 
 | 文件 | 说明 |
 |---|---|
-| `make_figures.py` | 产出 `fig2_mechanism`（**图3.1**）、`fig5_ksweep`（**图3.2**）、`fig3_pre_checks`（**图6.1**）；不需原始数据 |
-| `fig1_leakage_diagnostic.py` | 产出 `fig1.*`（**图6.2**）；**需原始数据**，且刻意复现被撤回的带宽实现 |
-| `swald.py` | SWald 密度与 MLE，被 `02`、`09`、`10`、`11`、`12`、`13`、`16` import |
-| `weibull3.py` | 三参数 Weibull 密度与 MLE，被 `14`、`15` import；箱约束与 `swald.py` 严格同构 |
+| `make_figures.py` | 产出 `fig2_mechanism`（竞赛版**图3.1**／NHSJS 版**图 1**）、`fig5_ksweep`（**图3.2**／**图 2**）、`fig3_pre_checks`（**图6.1**／**图 S1**）；不需原始数据 |
+| `fig1_leakage_diagnostic.py` | 产出 `fig1.*`（竞赛版**图6.2**／NHSJS 版**图 S2**）；**需原始数据**，且刻意复现被撤回的带宽实现 |
+| `swald.py` | SWald 密度与 MLE，被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17` import |
+| `weibull3.py` | 三参数 Weibull 密度与 MLE，被 `14`、`15` import（`18` 经由 `14` 间接使用）；箱约束与 `swald.py` 严格同构 |
 | `delong.py` | DeLong 检验（Sun & Xu 快速算法），被 `05`、`06`、`08` import |
 
 ---
 
 ## ⚠️ 两项产出不对应论文任何结果
 
-这两项**保留在库中但论文未使用**，列出以免复现者困惑：
+这两项**保留在库中但论文未使用**，列出以免复现者困惑。另外，`04`、`05`、`06`（五条路线的比较）只对应竞赛版第七章，NHSJS 版未收入。
 
 | 文件 | 情况 |
 |---|---|
@@ -101,30 +107,32 @@ python fig1_leakage_diagnostic.py        # 图6.2
 代码中的文件名、变量名与注释沿用开发期的编号，**与论文编号不一致**，未做重命名以免与已产出的
 结果文件脱节。读代码注释时请以下表为准：
 
-| 代码中的称呼 | 产出文件 | 论文编号 |
-|---|---|---|
-| 表3（注入） | `table3_injection.csv` | **表3.1** |
-| 表4（差异污染） | `table4_differential.csv` | **表4.1** |
-| 表5（恢复） | `table5_recovery.csv` | **表5.1** |
-| 表7 | `table7_sensitivity.csv` | **表2.1** |
-| 表8 | `table8_param_effects.csv` | 表2.1 的注、第七章 v 的年龄效应 |
-| 表2 | `table2.csv` | 第七章五路线段 |
-| 表3（CNN） | `table3.csv` | 第七章五路线段的 1D-CNN 行 |
-| 表6 | `table_dtw_knn.csv` | 6.2 节 |
-| — | `table_objective.csv` | 2.2 节 |
-| — | `table_crossmodel_dose.csv` | **表3.2** |
-| — | `table_crossmodel_ksweep.csv` | **表3.3** |
-| — | `table_crossmodel_differential.csv` | **表4.2** |
-| — | `table_leakage_classifier.csv` | **表4.3** |
-| 图1 | `fig1.*` | **图6.2** |
-| 图2 | `fig2_mechanism.*` | **图3.1** |
-| 图3 | `fig3_pre_checks.*` | **图6.1** |
-| 图4 | `fig4_routes.*` | 未收入论文 |
-| 图5 | `fig5_ksweep.*` | **图3.2** |
+| 代码中的称呼 | 产出文件 | 竞赛版（V9） | NHSJS 版 |
+|---|---|---|---|
+| 表3（注入） | `table3_injection.csv` | **表3.1** | **表 S2**（图 1 的数据） |
+| 表4（差异污染） | `table4_differential.csv` | **表4.1** | **表 1** |
+| 表5（恢复） | `table5_recovery.csv` | **表5.1** | **表 3** |
+| 表7 | `table7_sensitivity.csv` | **表2.1** | **表 S1** |
+| 表8 | `table8_param_effects.csv` | 表2.1 的注、第七章 v 的年龄效应 | 表 S1 的注、讨论中 v 的年龄效应 |
+| 表2 | `table2.csv` | 第七章五路线段 | 未收入 |
+| 表3（CNN） | `table3.csv` | 第七章五路线段的 1D-CNN 行 | 未收入 |
+| 表6 | `table_dtw_knn.csv` | 6.2 节 | 补充正文 S1 |
+| — | `table_objective.csv` | 2.2 节 | 结果第一小节 |
+| — | `table_crossmodel_dose.csv` | **表3.2** | **表 S3** |
+| — | `table_crossmodel_ksweep.csv` | **表3.3** | **表 S4**（图 2 的数据） |
+| — | `table_crossmodel_differential.csv` | **表4.2** | **表 S5** |
+| — | `table_leakage_classifier.csv` | **表4.3** | **表 2** |
+| — | `table_between_subject_var.csv` | — | **表 S6** |
+| — | `table_ksweep_bins.csv`（及 `ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`） | — | **表 S7** |
+| 图1 | `fig1.*` | **图6.2** | **图 S2** |
+| 图2 | `fig2_mechanism.*` | **图3.1** | **图 1** |
+| 图3 | `fig3_pre_checks.*` | **图6.1** | **图 S1** |
+| 图4 | `fig4_routes.*` | 未收入论文 | 未收入 |
+| 图5 | `fig5_ksweep.*` | **图3.2** | **图 2** |
 
 ---
 
-## 五个脚本内置自检
+## 七个脚本内置自检
 
 跑完直接看终端结论，不必自己比对论文：
 
@@ -137,6 +145,10 @@ python fig1_leakage_diagnostic.py        # 图6.2
 - **`13_recovery_blindspot.py`** —— 打印准入结论是否由「可识别」翻转为「不可识别」
 - **`fig1_leakage_diagnostic.py`** —— 把实测的均值、标准差、不可达占比、长度差同论文 6.2 节
   报告值逐项打勾（应全部 ✓：`172.0/166.7`、`14.5/56.4`、`62.2%`、`21/50/211`）
+- **`17_between_subject_variability.py`** —— 对每个个体差异水平 f，打印三项判据：差异污染下真值为零的
+  参数是否出现伪效应、`{a, T_er}` 的 AUC 区间下界是否高于 0.5、两个对照是否为阴性
+- **`18_ksweep_crosstab.py`** —— 先把重放结果与 `table_crossmodel_ksweep.csv` 逐项打勾（应全部 ✓），
+  再打印逐次交叉表与按 k 估计值分段的触上界率
 
 ---
 
@@ -175,6 +187,8 @@ k < 1 发散（似然无界）、k = 1 有限、k > 1 趋零（与 SWald 同构�
 真值取 `gamma=0.30`、`lam=0.45`，使分布均值 0.699 s 与 SWald 仿真的 0.700 s 相当
 （同位置参数、同均值、同试次数、同污染区间、同重复次数、同种子），改动会破坏该对照。
 
+**B 级的开关由估计出的 k 拨动，但实际分界约在 1.2–1.4，不在 1。**`18` 逐次重放 B 级（重放结果与 `14` 的输出逐项一致）后发现：在真值 k = 0.8 与 1.0 两行中，k 的估计值不超过 1.2 的 435 次重复里 γ 只有 1 次未触上界，超过 1.4 的 114 次重复里一次也没有触及；把 k 的估计值推高的正是污染（k = 1.0 一行：未注入时中位数 0.986、触上界 98.7%，有注入时 1.368、31.8%）。NHSJS 版据此改写了 k = 1.0 一段（表 S7）。
+
 ### 4. DTW 一律用全窗动态规划，不设 Sakoe-Chiba 带宽
 
 带宽受限时，长度差超过带宽的序列对无法形成可达路径而返回 `inf`；本数据中 **62.2%** 的被试对
@@ -201,7 +215,7 @@ k < 1 发散（似然无界）、k = 1 有限、k > 1 趋零（与 SWald 同构�
 
 `T_er ≈ 0.20` 才对得上论文。若看到 ~200，是没转秒。
 
-### 7. 6.2 节引用的是 150 ms 口径，须改阈值后重跑
+### 7. 6.2 节（NHSJS 版补充正文 S1）引用的是 150 ms 口径，须改阈值后重跑
 
 `08_dtw_knn_baseline.py` **没有阈值开关**，只读 `01` 产出的 `rt_data.pkl`，而 `01` 硬编码
 250 ms。论文 6.2 节讨论的是被撤回的 0.950 那次实现，为便于直接对照，**该节全部数字都取
@@ -218,7 +232,7 @@ k < 1 发散（似然无界）、k = 1 有限、k > 1 趋零（与 SWald 同构�
 后三行由 `08` 在「两项标准检查」小节直接打印。要复现 150 ms 一列：
 
 ```bash
-# 1) 把 01_preprocess.py 第 44 行改为：RT_MIN_S, RT_MAX_S = 0.150, 4.0
+# 1) 把 01_preprocess.py 中 RT_MIN_S, RT_MAX_S = 0.25, 4.0 一行改为：RT_MIN_S, RT_MAX_S = 0.150, 4.0
 python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686、变体C 0.690
 # 2) 改回 0.25 并重跑 01，否则后续脚本口径会错
 ```
@@ -230,7 +244,7 @@ python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686�
 
 ## 重复次数不可随意调小
 
-`10`–`16` 都接受 `--reps`，但**论文值必须用默认重复次数**：
+`10`–`18` 都接受 `--reps`，但**论文值必须用默认重复次数**：
 
 | 脚本 | 默认（论文所用） | 调小的后果 |
 |---|---|---|
@@ -241,6 +255,8 @@ python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686�
 | `14_crossmodel_weibull.py` | 400 | k 扫描的触界率在低重复次数下不稳 |
 | `15_crossmodel_differential.py` | 200 | 与 `11` 同理 |
 | `16_leakage_to_classifier.py` | 200 | AUC 的百分位区间在低重复次数下极不稳，判据（区间下界是否高于 0.5）会失真 |
+| `17_between_subject_variability.py` | 200 | 与 `16` 同理；**实测：`--reps 3` 时同污染对照被误判为阳性** |
+| `18_ksweep_crosstab.py` | 400 | 只有默认重复次数与默认种子才能与 `14` 的已发表输出逐项比对 |
 
 `--reps` 存在只是为了让人先用小值验证通路是否跑得通，**其输出不可用于任何结论**。
 
@@ -262,7 +278,7 @@ python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686�
 ```
 ├── data/
 │   └── README.md          原始数据的下载指令与 md5 校验值（数据本身不入库）
-├── src/                   21 个 .py
+├── src/                   23 个 .py
 ├── results/
 │   ├── tables/            论文各表的直接来源
 │   ├── features/          特征矩阵
@@ -283,11 +299,11 @@ python 01_preprocess.py && python 08_dtw_knn_baseline.py   # → 变体A 0.686�
 Python 3.10+，依赖见 `requirements.txt`（numpy / pandas / scipy / scikit-learn / torch / matplotlib）。
 
 - **绘图脚本需要 matplotlib**；若只想复现表格，可在没有 matplotlib 的环境里跑完 `01`–`16`
-- 受控实验中**只有 `16` 需要 scikit-learn**（它要跑 LOOCV 逻辑回归）；`10`–`15` 只依赖
+- 受控实验中**只有 `16`、`17` 需要 scikit-learn**（它们要跑 LOOCV 逻辑回归）；`10`–`15` 与 `18` 只依赖
   numpy / pandas / scipy。真实数据流水线的 `04`／`05`／`06`／`08`／`09` 本来就需要 scikit-learn
 - **torch 只被 `06_cnn_baseline.py` 使用**；不跑第七章五路线段可以不装
-- **路径 A 的五个脚本（`10`／`13`／`14`／`15`／`16`）既不读原始 CSV 也不读 `rt_data.pkl`**，
-  这一点已逐个核实；`11` 与 `12` 虽属受控实验，但分别需要 `01` 的长度池与原始 CSV
+- **路径 A 的七个脚本（`10`／`13`／`14`／`15`／`16`／`17`／`18`）既不读原始 CSV 也不读 `rt_data.pkl`**，
+  这一点已逐个核实；`17` 支持 `--jobs` 多进程，结果与进程数无关；`11` 与 `12` 虽属受控实验，但分别需要 `01` 的长度池与原始 CSV
 
 中文字体在绘图脚本顶部配置：macOS 用 `PingFang SC`，Windows 改 `Microsoft YaHei`，
 Linux 改 `Noto Sans CJK SC`。若一个都找不到，脚本会显式 warning 而非静默输出方块图。

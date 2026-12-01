@@ -1,41 +1,43 @@
-# GitHub 上传清单（对应论文《越错越显著》V9）
+# GitHub 上传清单（对应论文《越错越显著》竞赛版 V9 与 NHSJS 投稿版）
 
 验证方式：建立干净目录，**只放本清单所列文件 + 从 OSF 下载的原始数据**，从零依序运行全部脚本，
 产出数值与论文逐项一致。
 
 ## 一、必须上传
 
-### 脚本 21 个 —— `src/`
+### 脚本 23 个 —— `src/`
 
 **受控实验（论文主体，证据强度不依赖样本量）**
 
-| 文件 | 论文位置 | 需要原始数据？ |
+| 文件 | 论文位置（竞赛版 V9 ／ NHSJS 版） | 需要原始数据？ |
 |---|---|---|
-| `10_injection_mechanism.py` | 表3.1、图3.1 | 否 |
-| `11_differential_contamination.py` | 表4.1 | 是（`01` 的长度池） |
-| `12_objective_function.py` | 2.2 节 | 是（真实数据部分） |
-| `13_recovery_blindspot.py` | 表5.1 | 否 |
-| `14_crossmodel_weibull.py` | 表3.2、表3.3、图3.2 | 否 |
-| `15_crossmodel_differential.py` | 表4.2 | 否 |
-| `16_leakage_to_classifier.py` | 表4.3 | 否 |
+| `10_injection_mechanism.py` | 表3.1、图3.1 ／ 图 1、表 S2 | 否 |
+| `11_differential_contamination.py` | 表4.1 ／ 表 1 | 是（`01` 的长度池） |
+| `12_objective_function.py` | 2.2 节 ／ 结果第一小节 | 是（真实数据部分） |
+| `13_recovery_blindspot.py` | 表5.1 ／ 表 3 | 否 |
+| `14_crossmodel_weibull.py` | 表3.2、表3.3、图3.2 ／ 表 S3、表 S4、图 2 | 否 |
+| `15_crossmodel_differential.py` | 表4.2 ／ 表 S5 | 否 |
+| `16_leakage_to_classifier.py` | 表4.3 ／ 表 2 | 否 |
+| `17_between_subject_variability.py` | — ／ 实验六、表 S6 | 否 |
+| `18_ksweep_crosstab.py` | — ／ 表 S7 | 否（须与 `14` 同目录） |
 
 **真实数据流水线**
 
-| 文件 | 论文位置 |
+| 文件 | 论文位置（竞赛版 V9 ／ NHSJS 版） |
 |---|---|
 | `01_preprocess.py` → `02_swald_fit.py` → `03_feature_engineering.py` | 前置，无直接产出 |
-| `04_loocv_evaluation.py`、`05_statistical_tests.py`、`06_cnn_baseline.py` | 第七章五路线段 |
-| `08_dtw_knn_baseline.py` | 6.2 节（撤回值 0.950、修正值 0.686） |
-| `09_sensitivity_anticipation.py` | 表2.1 及其注、第七章 v 的年龄效应 |
+| `04_loocv_evaluation.py`、`05_statistical_tests.py`、`06_cnn_baseline.py` | 第七章五路线段 ／ 未收入 |
+| `08_dtw_knn_baseline.py` | 6.2 节（撤回值 0.950、修正值 0.686） ／ 补充正文 S1 |
+| `09_sensitivity_anticipation.py` | 表2.1 及其注、第七章 v 的年龄效应 ／ 表 S1 |
 
 **绘图与模块**
 
 | 文件 | 说明 |
 |---|---|
-| `make_figures.py` | 图3.1、图3.2、图6.1（不需数据） |
-| `fig1_leakage_diagnostic.py` | 图6.2（需数据；刻意复现被撤回的带宽实现） |
-| `swald.py` | 被 `02`、`09`、`10`、`11`、`12`、`13`、`16` 共 7 个脚本 import |
-| `weibull3.py` | 被 `14`、`15` import；箱约束与 `swald.py` 严格同构 |
+| `make_figures.py` | 图3.1、图3.2、图6.1 ／ 图 1、图 2、图 S1（不需数据） |
+| `fig1_leakage_diagnostic.py` | 图6.2 ／ 图 S2（需数据；刻意复现被撤回的带宽实现） |
+| `swald.py` | 被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17` 共 8 个脚本 import |
+| `weibull3.py` | 被 `14`、`15` import（`18` 经由 `14` 间接使用）；箱约束与 `swald.py` 严格同构 |
 | `delong.py` | 被 `05`、`06`、`08` 共 3 个脚本 import |
 
 **不对应论文任何结果、但保留**
@@ -44,9 +46,9 @@
 |---|---|
 | `07_collinearity_check.py` | VIF 共线性诊断，研究过程中做过，本版论文未引用；保留作研究记录，README 已明确标注 |
 
-### 结果 19 个 —— `results/`
+### 结果 23 个 —— `results/`
 
-论文 8 张表的直接来源，另含逐样本预测与特征矩阵。**它们是产出而非输入**，可由脚本重新生成；
+论文各表的直接来源，另含逐样本预测与特征矩阵。NHSJS 版新增 4 个：`table_between_subject_var.csv`（表 S6）、`ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`、`table_ksweep_bins.csv`（表 S7）。**它们是产出而非输入**，可由脚本重新生成；
 上传的价值在于读者不跑代码也能核对论文每一个数。其中 `collinearity.csv` 同样是未被论文引用的
 研究记录。
 
@@ -77,6 +79,7 @@ cd src
 python 10_injection_mechanism.py && python 13_recovery_blindspot.py
 python 14_crossmodel_weibull.py && python 15_crossmodel_differential.py
 python 16_leakage_to_classifier.py && python make_figures.py
+python 17_between_subject_variability.py --jobs 7 && python 18_ksweep_crosstab.py   # NHSJS 版
 
 # 路径 B —— 完整复现，先按 data/README.md 取数并校验 md5
 python 01_preprocess.py && python 02_swald_fit.py && python 03_feature_engineering.py
@@ -86,11 +89,11 @@ python 11_differential_contamination.py && python 12_objective_function.py
 python fig1_leakage_diagnostic.py
 ```
 
-**注意**：`10`–`16` 的 `--reps` 若调小，结果会偏离论文值（实测：`13` 用 25 次得 r = 0.15、
+**注意**：`10`–`18` 的 `--reps` 若调小，结果会偏离论文值（实测：`13` 用 25 次得 r = 0.15、
 论文的 200 次得 r = 0.08；`11` 用 3 次时同污染对照组假阳性、结论完全反转；`12` 用 200 次时
 均值在 0.050–0.075 间摆动、2000 次时两种子差异 < 0.001）。详见 README。
 
-## 四、五个脚本内置自检
+## 四、七个脚本内置自检
 
 跑完直接看终端结论：
 
@@ -99,8 +102,10 @@ python fig1_leakage_diagnostic.py
 - `16` —— 「仅用真值差为零的两维」的 AUC 区间下界是否高于 0.5
 - `13` —— 准入结论是否由「可识别」翻转为「不可识别」
 - `fig1_leakage_diagnostic.py` —— 均值/标准差/不可达占比/长度差四项与论文 6.2 节逐项打勾
+- `17` —— 每个个体差异水平下：伪效应是否出现、`{a, T_er}` 的 AUC 区间下界是否高于 0.5、对照是否为阴性
+- `18` —— 重放结果与 `table_crossmodel_ksweep.csv` 逐项打勾，再输出逐次交叉表
 
 ## 五、编号说明
 
-代码内部沿用开发期编号，与论文编号不一致（如 `table7_sensitivity.csv` 对应论文**表2.1**）。
+代码内部沿用开发期编号，与论文编号不一致（如 `table7_sensitivity.csv` 对应竞赛版**表2.1**、NHSJS 版**表 S1**）。
 README 载有完整对照表，读代码注释时以该表为准。
