@@ -5,7 +5,7 @@
 
 ## 一、必须上传
 
-### 脚本 23 个 —— `src/`
+### 脚本 26 个 —— `src/`
 
 **受控实验（论文主体，证据强度不依赖样本量）**
 
@@ -29,6 +29,7 @@
 | `04_loocv_evaluation.py`、`05_statistical_tests.py`、`06_cnn_baseline.py` | 第七章五路线段 ／ 未收入 |
 | `08_dtw_knn_baseline.py` | 6.2 节（撤回值 0.950、修正值 0.686） ／ 补充正文 S1 |
 | `09_sensitivity_anticipation.py` | 表2.1 及其注、第七章 v 的年龄效应 ／ 表 S1 |
+| `19_route_comparison.py` | — ／ 五条路线比较表的置信区间与双侧 DeLong 检验（读取 `04`、`06` 的逐例预测） |
 
 **绘图与模块**
 
@@ -36,9 +37,11 @@
 |---|---|
 | `make_figures.py` | 图3.1、图3.2、图6.1 ／ 图 1、图 2、图 S1（不需数据） |
 | `fig1_leakage_diagnostic.py` | 图6.2 ／ 图 S2（需数据；刻意复现被撤回的带宽实现） |
+| `make_schematic.py` | 机制示意图（不需数据） |
+| `make_auc_threshold.py` | 三组特征 AUC 随剔除阈值变化图（不需数据） |
 | `swald.py` | 被 `02`、`09`、`10`、`11`、`12`、`13`、`16`、`17` 共 8 个脚本 import |
 | `weibull3.py` | 被 `14`、`15` import（`18` 经由 `14` 间接使用）；箱约束与 `swald.py` 严格同构 |
-| `delong.py` | 被 `05`、`06`、`08` 共 3 个脚本 import |
+| `delong.py` | 被 `05`、`06`、`08`、`19` 共 4 个脚本 import |
 
 **不对应论文任何结果、但保留**
 
@@ -86,7 +89,7 @@ python 01_preprocess.py && python 02_swald_fit.py && python 03_feature_engineeri
 python 04_loocv_evaluation.py && python 05_statistical_tests.py && python 06_cnn_baseline.py
 python 08_dtw_knn_baseline.py && python 09_sensitivity_anticipation.py
 python 11_differential_contamination.py && python 12_objective_function.py
-python fig1_leakage_diagnostic.py
+python fig1_leakage_diagnostic.py && python 19_route_comparison.py
 ```
 
 **注意**：`10`–`18` 的 `--reps` 若调小，结果会偏离论文值（实测：`13` 用 25 次得 r = 0.15、
