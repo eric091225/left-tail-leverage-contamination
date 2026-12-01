@@ -1,4 +1,4 @@
-# GitHub 上传清单（对应论文竞赛版 V9《越错越显著》与 NHSJS 投稿版《当污染率变成特征》）
+# GitHub 上传清单（对应论文竞赛版 V9《越错越显著》与投稿版《当污染率变成特征》）
 
 验证方式：建立干净目录，**只放本清单所列文件 + 从 OSF 下载的原始数据**，从零依序运行全部脚本，
 产出数值与论文逐项一致。
@@ -9,7 +9,7 @@
 
 **受控实验（论文主体，证据强度不依赖样本量）**
 
-| 文件 | 论文位置（竞赛版 V9 ／ NHSJS 版） | 需要原始数据？ |
+| 文件 | 论文位置（竞赛版 V9 ／ 投稿版） | 需要原始数据？ |
 |---|---|---|
 | `10_injection_mechanism.py` | 表3.1、图3.1 ／ 图 1、表 S2 | 否 |
 | `11_differential_contamination.py` | 表4.1 ／ 表 1 | 是（`01` 的长度池） |
@@ -23,7 +23,7 @@
 
 **真实数据流水线**
 
-| 文件 | 论文位置（竞赛版 V9 ／ NHSJS 版） |
+| 文件 | 论文位置（竞赛版 V9 ／ 投稿版） |
 |---|---|
 | `01_preprocess.py` → `02_swald_fit.py` → `03_feature_engineering.py` | 前置，无直接产出 |
 | `04_loocv_evaluation.py`、`05_statistical_tests.py`、`06_cnn_baseline.py` | 第七章五路线段 ／ 未收入 |
@@ -48,7 +48,7 @@
 
 ### 结果 23 个 —— `results/`
 
-论文各表的直接来源，另含逐样本预测与特征矩阵。NHSJS 版新增 4 个：`table_between_subject_var.csv`（表 S6）、`ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`、`table_ksweep_bins.csv`（表 S7）。**它们是产出而非输入**，可由脚本重新生成；
+论文各表的直接来源，另含逐样本预测与特征矩阵。投稿版新增 4 个：`table_between_subject_var.csv`（表 S6）、`ksweep_per_rep.csv`、`table_ksweep_crosstab.csv`、`table_ksweep_bins.csv`（表 S7）。**它们是产出而非输入**，可由脚本重新生成；
 上传的价值在于读者不跑代码也能核对论文每一个数。其中 `collinearity.csv` 同样是未被论文引用的
 研究记录。
 
@@ -79,7 +79,7 @@ cd src
 python 10_injection_mechanism.py && python 13_recovery_blindspot.py
 python 14_crossmodel_weibull.py && python 15_crossmodel_differential.py
 python 16_leakage_to_classifier.py && python make_figures.py
-python 17_between_subject_variability.py --jobs 7 && python 18_ksweep_crosstab.py   # NHSJS 版
+python 17_between_subject_variability.py --jobs 7 && python 18_ksweep_crosstab.py   # 投稿版
 
 # 路径 B —— 完整复现，先按 data/README.md 取数并校验 md5
 python 01_preprocess.py && python 02_swald_fit.py && python 03_feature_engineering.py
@@ -107,5 +107,5 @@ python fig1_leakage_diagnostic.py
 
 ## 五、编号说明
 
-代码内部沿用开发期编号，与论文编号不一致（如 `table7_sensitivity.csv` 对应竞赛版**表2.1**、NHSJS 版**表 S1**）。
+代码内部沿用开发期编号，与论文编号不一致（如 `table7_sensitivity.csv` 对应竞赛版**表2.1**、投稿版**表 S1**）。
 README 载有完整对照表，读代码注释时以该表为准。
