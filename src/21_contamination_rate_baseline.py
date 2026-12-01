@@ -71,13 +71,14 @@ def main():
     raw = raw[(raw.rt >= LO) & (raw.rt <= RT_MAX)]
     raw["label"] = (raw[_prep.COL_AGE] == _prep.VAL_OLD).astype(int)
 
+    anon = _prep.anon_ids(raw[_prep.COL_SUBJECT].unique())   # 输出文件只用匿名序号
     rows = []
     for s, g in raw.groupby(_prep.COL_SUBJECT):
         rt = g.rt.values
         fast = (rt < HI).sum()
         f150 = fit_swald(rt)
         f250 = fit_swald(rt[rt >= HI])
-        rows.append(dict(subject=s, label=int(g.label.iloc[0]), n_trials=len(rt), n_fast=int(fast),
+        rows.append(dict(subject=anon[s], label=int(g.label.iloc[0]), n_trials=len(rt), n_fast=int(fast),
                          rate=fast / len(rt), ter_150=f150["t_er"], ter_250=f250["t_er"]))
     S = pd.DataFrame(rows)
     y = S.label.values

@@ -54,6 +54,8 @@ python make_schematic.py && python make_auc_threshold.py   # 机制示意图、A
 数据无需任何手工配置：`01_preprocess.py` 顶部的列名已按 OSF 原始文件核实并写死
 （`Subject / Age / Task / RT`；`Task == 1` 为单选项任务，`Age == 2` 为老年组）。
 
+**被试编号已匿名化。**`01_preprocess.py` 生成 `rt_data.pkl` 时，把 OSF 原始数据中的被试编号换成匿名序号 `S01`–`S59`，所以 `results/` 下所有逐被试文件只含匿名序号；直接读取原始 CSV 的 `21` 号脚本使用同一规则。
+
 ---
 
 ## 脚本 → 论文对应

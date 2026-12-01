@@ -48,6 +48,11 @@ RT_MIN_S, RT_MAX_S = 0.25, 4.0
 TRIM_FASTEST_PCT = 0.0
 
 
+def anon_ids(subjects):
+    """把原始被试编号换成匿名序号 S01、S02……（按原编号升序），供所有输出文件使用。"""
+    return {s: f"S{i + 1:02d}" for i, s in enumerate(sorted(subjects))}
+
+
 def main():
     df = pd.read_csv(DATA_IN)
     print("原始列名：", list(df.columns))   # 方便你核对 COLUMN CONFIG 是否填对
@@ -102,10 +107,12 @@ def main():
     df.to_csv(DATA_OUT, index=False)
 
     # 7) 被试级 RT 序列（秒，保持试次顺序）+ 标签 → pkl
+    #    键使用匿名序号（S01…），因此 02/03 等下游产出的结果文件中不出现原始被试编号
+    anon = anon_ids(df[COL_SUBJECT].unique())
     rt_data, labels = {}, {}
     for subj, g in df.groupby(COL_SUBJECT):
-        rt_data[subj] = g["rt_sec"].values        # 已是秒、按行序
-        labels[subj]  = int(g["label"].iloc[0])
+        rt_data[anon[subj]] = g["rt_sec"].values        # 已是秒、按行序
+        labels[anon[subj]]  = int(g["label"].iloc[0])
     with open(PKL_OUT, "wb") as f:
         pickle.dump({"rt_data": rt_data, "labels": labels}, f)
 
